@@ -1,0 +1,45 @@
+# Colours, fonts and radii come from the Stitch export's dark and light palettes.
+[theme]
+blueColor = "#3B82F6"
+violetColor = "#6366F1"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+codeFont = "'Space Mono':https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
+headingFontSizes = ["28px", "22px", "16px", "16px", "14px", "12px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontSize = "22px"
+metricValueFontWeight = 600
+baseFontSize = 15
+baseRadius = "8px"
+paddingTop = "1rem"
+paddingBottom = "2rem"
+
+[theme.dark]
+primaryColor = "#2563EB"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#070B14"
+textColor = "#F1F5F9"
+borderColor = "#334155"
+linkColor = "#93C5FD"
+
+[theme.dark.sidebar]
+backgroundColor = "#070B14"
+secondaryBackgroundColor = "#162033"
+textColor = "#F1F5F9"
+borderColor = "#334155"
+
+[theme.light]
+primaryColor = "#2563EB"
+backgroundColor = "#EEF3F8"
+secondaryBackgroundColor = "#E2E8F0"
+textColor = "#172B4D"
+borderColor = "#CBD5E1"
+linkColor = "#1D4ED8"
+
+[theme.light.sidebar]
+backgroundColor = "#E2E8F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172B4D"
+borderColor = "#CBD5E1"
+
+[browser]
+gatherUsageStats = false

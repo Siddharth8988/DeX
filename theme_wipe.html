@@ -1,0 +1,112 @@
+<!-- Dark/light button with the water-drop wipe. -->
+<style>
+/* Above Streamlit's header, below the inspector drawer */
+.st-key-theme_wipe { position: fixed; top: 14px; right: 130px; z-index: 999991; width: auto; }
+@media (max-width: 640px) { .st-key-theme_wipe { right: 48px; } }
+#theme-wipe-btn {
+  padding: 3px 10px; border-radius: 3px; cursor: pointer; font: 500 12px/20px "IBM Plex Sans", sans-serif;
+  color: light-dark(#2B2A27, #E9E5DC); background: light-dark(#FCFAF6, #2A2926); border: 1px solid light-dark(#D8D3C8, #46433D);
+}
+#theme-wipe-btn:focus-visible { outline: 2px solid light-dark(#2F5D8C, #8DB4DA); outline-offset: 1px; }
+html:not([data-dx-theme="dark"]) .dx-light, html[data-dx-theme="dark"] .dx-dark { display: none; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: dx-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+::view-transition-new(dx-droplet), ::view-transition-old(dx-droplet) { animation: none; }
+@keyframes dx-reveal { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+#dx-droplet { position: fixed; inset: 0; z-index: 1000001; pointer-events: none; overflow: hidden; view-transition-name: dx-droplet; }
+#dx-droplet::before, #dx-droplet::after { content: ""; position: absolute; left: 50%; top: 50%; opacity: 0; }
+#dx-droplet::before {
+  width: 20px; height: 26px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: #2F5D8C;
+  animation: dx-fall 340ms cubic-bezier(0.45, 0, 0.85, 0.5) forwards;
+}
+#dx-droplet::after {
+  width: 150vmax; height: 150vmax; border-radius: 50%; border: 2px solid #6E9CC8;
+  animation: dx-halo 900ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
+}
+@keyframes dx-fall {
+  0% { transform: translate(-50%, -180px) scale(0.75, 1.45); opacity: 0; }
+  25% { opacity: 1; }
+  82% { transform: translate(-50%, -50%) scale(0.92, 1.18); opacity: 1; }
+  94% { transform: translate(-50%, -50%) scale(1.45, 0.55); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+}
+@keyframes dx-halo {
+  0% { transform: translate(-50%, -50%) scale(0.015); opacity: 0.85; }
+  55% { opacity: 0.45; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+</style>
+<button id="theme-wipe-btn" type="button" title="Switch between dark and light mode">
+  <span class="dx-dark">Dark mode</span><span class="dx-light">Light mode</span>
+</button>
+<script>
+(() => {
+  if (window.dxThemeWipe) return; // Streamlit re-inserts this on some reruns
+  window.dxThemeWipe = true;
+  const KEY = "dx-theme";
+  const root = document.documentElement;
+  const find = (id) => document.querySelector(`[data-testid="${id}"]`);
+  const current = () => (getComputedStyle(find("stApp")).colorScheme.includes("light") ? "Light" : "Dark");
+  const showLabel = () => { root.dataset.dxTheme = current().toLowerCase(); };
+  // Timers, not animation frames: frames are paused while a view transition is being prepared.
+  const until = async (test) => {
+    for (let i = 0; i < 60 && !test(); i++) await new Promise((r) => setTimeout(r, 25));
+    return test();
+  };
+
+  // Python cannot change the theme at runtime, so this uses Streamlit's own menu. Tested with Streamlit 1.69.
+  async function setTheme(name) {
+    const item = () => find(`stMainMenuItem-theme-${name}`);
+    if (!item()) find("stMainMenuButton")?.click();
+    if (await until(item)) {
+      item().click();
+      await until(() => current() === name);
+    }
+    if (find("stMainMenuPopover")) find("stMainMenuButton")?.click();
+    showLabel();
+  }
+
+  let busy = false;
+  async function wipe() {
+    if (busy) return;
+    busy = true;
+    const next = current() === "Dark" ? "Light" : "Dark";
+    try {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await setTheme(next);
+        return;
+      }
+      const layer = document.createElement("div");
+      layer.id = "dx-droplet";
+      layer.setAttribute("aria-hidden", "true");
+      try {
+        await document.startViewTransition(async () => {
+          await setTheme(next);
+          document.body.append(layer);
+        }).finished;
+      } finally {
+        layer.remove();
+      }
+    } finally {
+      busy = false;
+      find("stMainMenuPopover") || document.getElementById("theme-wipe-btn")?.focus();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#theme-wipe-btn")) wipe();
+    const choice = e.target.closest('[data-testid^="stMainMenuItem-theme-"]');
+    if (choice) {
+      localStorage.setItem(KEY, choice.dataset.testid.split("-").pop());
+      setTimeout(showLabel, 300);
+    }
+  });
+
+  // Light is the default look; a saved choice wins.
+  const wanted = localStorage.getItem(KEY) || "Light";
+  if (wanted === "System" || wanted === current()) showLabel();
+  else setTheme(wanted);
+})();
+</script>

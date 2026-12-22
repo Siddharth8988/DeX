@@ -1,0 +1,610 @@
+{
+  "queries": 20,
+  "summary": {
+    "baseline_raw": {
+      "hit@3": 0.55,
+      "mrr@3": 0.442
+    },
+    "baseline_cross_domain": {
+      "hit@3": 0.65,
+      "mrr@3": 0.567
+    },
+    "engine_retrieval_only": {
+      "hit@3": 0.9,
+      "mrr@3": 0.825
+    },
+    "engine_full": {
+      "hit@3": 0.95,
+      "mrr@3": 0.792
+    }
+  },
+  "rows": [
+    {
+      "target_domain": "healthcare_and_medicine",
+      "query": "hospital emergency room patients waiting too long during surges",
+      "expected": [
+        "mi_01",
+        "tl_02"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_01",
+          "hc_02",
+          "mi_03"
+        ],
+        "baseline_cross_domain": [
+          "mi_03",
+          "tl_05",
+          "mi_04"
+        ],
+        "engine_retrieval_only": [
+          "tl_05",
+          "cn_03",
+          "tl_01"
+        ],
+        "engine_full": [
+          "tl_01",
+          "tl_02",
+          "mi_01"
+        ]
+      }
+    },
+    {
+      "target_domain": "healthcare_and_medicine",
+      "query": "nurses on night shift sometimes give the wrong drug because the vials look alike",
+      "expected": [
+        "mi_02"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_04",
+          "hc_05",
+          "hc_02"
+        ],
+        "baseline_cross_domain": [
+          "tl_05",
+          "be_03",
+          "cn_02"
+        ],
+        "engine_retrieval_only": [
+          "mi_02",
+          "cn_04",
+          "mi_05"
+        ],
+        "engine_full": [
+          "tl_01",
+          "mi_02",
+          "cn_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "healthcare_and_medicine",
+      "query": "operating rooms sit idle too long between surgeries while teams clean and set up",
+      "expected": [
+        "mi_03"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_02",
+          "mi_03",
+          "hc_01"
+        ],
+        "baseline_cross_domain": [
+          "mi_03",
+          "mi_04",
+          "tl_01"
+        ],
+        "engine_retrieval_only": [
+          "mi_03",
+          "tl_05",
+          "cn_04"
+        ],
+        "engine_full": [
+          "mi_03",
+          "tl_02",
+          "tl_01"
+        ]
+      }
+    },
+    {
+      "target_domain": "healthcare_and_medicine",
+      "query": "when the lab system goes down, every ward keeps retrying it and the whole hospital stalls",
+      "expected": [
+        "cn_02",
+        "cn_03"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "cn_02",
+          "mi_04",
+          "mi_03"
+        ],
+        "baseline_cross_domain": [
+          "cn_02",
+          "mi_04",
+          "mi_03"
+        ],
+        "engine_retrieval_only": [
+          "cn_02",
+          "cn_03",
+          "tl_02"
+        ],
+        "engine_full": [
+          "tl_02",
+          "cn_02",
+          "cn_03"
+        ]
+      }
+    },
+    {
+      "target_domain": "transportation_and_logistics",
+      "query": "passengers blocking a narrow aisle during loading",
+      "expected": [
+        "mi_01",
+        "cn_01"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "tl_01",
+          "tl_05",
+          "hc_02"
+        ],
+        "baseline_cross_domain": [
+          "hc_02",
+          "mi_04",
+          "mi_02"
+        ],
+        "engine_retrieval_only": [
+          "cn_04",
+          "mi_01",
+          "hc_02"
+        ],
+        "engine_full": [
+          "mi_01",
+          "cn_03",
+          "cn_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "transportation_and_logistics",
+      "query": "plan a low-cost rail network between many towns that still works when one line is cut",
+      "expected": [
+        "be_05"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "tl_05",
+          "tl_04",
+          "mi_01"
+        ],
+        "baseline_cross_domain": [
+          "mi_01",
+          "mi_04",
+          "mi_05"
+        ],
+        "engine_retrieval_only": [
+          "be_05",
+          "mi_03",
+          "be_01"
+        ],
+        "engine_full": [
+          "be_05",
+          "be_01",
+          "be_02"
+        ]
+      }
+    },
+    {
+      "target_domain": "transportation_and_logistics",
+      "query": "delivery drivers need good routes as road conditions change, with no dispatcher",
+      "expected": [
+        "be_01"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "tl_04",
+          "tl_01",
+          "tl_02"
+        ],
+        "baseline_cross_domain": [
+          "hc_01",
+          "mi_05",
+          "mi_04"
+        ],
+        "engine_retrieval_only": [
+          "be_01",
+          "cn_04",
+          "mi_04"
+        ],
+        "engine_full": [
+          "be_01",
+          "hc_01",
+          "cn_01"
+        ]
+      }
+    },
+    {
+      "target_domain": "transportation_and_logistics",
+      "query": "pilots sometimes skip a critical step before takeoff",
+      "expected": [
+        "hc_02",
+        "mi_02"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_02",
+          "mi_03",
+          "mi_04"
+        ],
+        "baseline_cross_domain": [
+          "hc_02",
+          "mi_03",
+          "mi_04"
+        ],
+        "engine_retrieval_only": [
+          "hc_02",
+          "cn_02",
+          "mi_02"
+        ],
+        "engine_full": [
+          "hc_02",
+          "hc_04",
+          "mi_02"
+        ]
+      }
+    },
+    {
+      "target_domain": "computer_networking",
+      "query": "multiple senders overwhelming a shared link without central control",
+      "expected": [
+        "tl_02",
+        "tl_04"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "cn_04",
+          "cn_05",
+          "tl_01"
+        ],
+        "baseline_cross_domain": [
+          "tl_01",
+          "tl_02",
+          "be_02"
+        ],
+        "engine_retrieval_only": [
+          "be_02",
+          "tl_04",
+          "be_05"
+        ],
+        "engine_full": [
+          "tl_02",
+          "tl_04",
+          "be_05"
+        ]
+      }
+    },
+    {
+      "target_domain": "computer_networking",
+      "query": "malware spreads from machine to machine and we cannot patch every computer",
+      "expected": [
+        "hc_03",
+        "hc_05"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_05",
+          "cn_05",
+          "hc_03"
+        ],
+        "baseline_cross_domain": [
+          "hc_05",
+          "hc_03",
+          "be_05"
+        ],
+        "engine_retrieval_only": [
+          "hc_03",
+          "hc_05",
+          "tl_01"
+        ],
+        "engine_full": [
+          "hc_05",
+          "mi_02",
+          "mi_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "computer_networking",
+      "query": "find which machines were exposed after one laptop is found compromised",
+      "expected": [
+        "hc_05"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_05",
+          "be_02",
+          "mi_03"
+        ],
+        "baseline_cross_domain": [
+          "hc_05",
+          "be_02",
+          "mi_03"
+        ],
+        "engine_retrieval_only": [
+          "hc_05",
+          "hc_03",
+          "be_03"
+        ],
+        "engine_full": [
+          "hc_05",
+          "be_03",
+          "hc_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "computer_networking",
+      "query": "our firewall analyses every repeated attack from scratch instead of reacting faster the second time",
+      "expected": [
+        "be_03"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "cn_03",
+          "cn_01",
+          "cn_04"
+        ],
+        "baseline_cross_domain": [
+          "hc_03",
+          "tl_05",
+          "be_03"
+        ],
+        "engine_retrieval_only": [
+          "be_03",
+          "mi_02",
+          "hc_05"
+        ],
+        "engine_full": [
+          "be_03",
+          "hc_04",
+          "mi_02"
+        ]
+      }
+    },
+    {
+      "target_domain": "computer_networking",
+      "query": "critical alerts are buried among thousands of minor tickets for a small operations team",
+      "expected": [
+        "hc_01"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_02",
+          "hc_01",
+          "mi_04"
+        ],
+        "baseline_cross_domain": [
+          "hc_02",
+          "hc_01",
+          "mi_04"
+        ],
+        "engine_retrieval_only": [
+          "hc_01",
+          "hc_02",
+          "hc_04"
+        ],
+        "engine_full": [
+          "hc_04",
+          "hc_01",
+          "mi_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "manufacturing_and_industrial",
+      "query": "machines break down without warning although several sensor readings drift for hours beforehand",
+      "expected": [
+        "hc_04"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "cn_02",
+          "mi_03",
+          "mi_02"
+        ],
+        "baseline_cross_domain": [
+          "cn_02",
+          "tl_05",
+          "cn_03"
+        ],
+        "engine_retrieval_only": [
+          "tl_02",
+          "hc_04",
+          "cn_02"
+        ],
+        "engine_full": [
+          "hc_04",
+          "tl_02",
+          "tl_05"
+        ]
+      }
+    },
+    {
+      "target_domain": "manufacturing_and_industrial",
+      "query": "urgent repair jobs wait behind routine maintenance requests",
+      "expected": [
+        "hc_01"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "mi_03",
+          "mi_04",
+          "hc_01"
+        ],
+        "baseline_cross_domain": [
+          "hc_01",
+          "hc_02",
+          "cn_02"
+        ],
+        "engine_retrieval_only": [
+          "hc_01",
+          "hc_02",
+          "cn_03"
+        ],
+        "engine_full": [
+          "cn_02",
+          "hc_02",
+          "hc_01"
+        ]
+      }
+    },
+    {
+      "target_domain": "manufacturing_and_industrial",
+      "query": "parts sit in the factory warehouse for weeks between receiving and shipping",
+      "expected": [
+        "tl_03"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "tl_03",
+          "mi_01",
+          "mi_03"
+        ],
+        "baseline_cross_domain": [
+          "tl_03",
+          "hc_01",
+          "tl_01"
+        ],
+        "engine_retrieval_only": [
+          "tl_03",
+          "hc_01",
+          "tl_05"
+        ],
+        "engine_full": [
+          "tl_03",
+          "hc_01",
+          "tl_05"
+        ]
+      }
+    },
+    {
+      "target_domain": "manufacturing_and_industrial",
+      "query": "hot furnace exhaust is wasted while the incoming material has to be heated from cold",
+      "expected": [
+        "be_04"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "mi_01",
+          "be_04",
+          "be_01"
+        ],
+        "baseline_cross_domain": [
+          "be_04",
+          "be_01",
+          "be_03"
+        ],
+        "engine_retrieval_only": [
+          "be_04",
+          "cn_04",
+          "cn_03"
+        ],
+        "engine_full": [
+          "tl_03",
+          "be_04",
+          "cn_04"
+        ]
+      }
+    },
+    {
+      "target_domain": "biology_and_ecology",
+      "query": "a disease is spreading through an endangered herd and we cannot vaccinate every animal",
+      "expected": [
+        "hc_03"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "hc_03",
+          "hc_05",
+          "be_03"
+        ],
+        "baseline_cross_domain": [
+          "hc_03",
+          "hc_05",
+          "cn_03"
+        ],
+        "engine_retrieval_only": [
+          "hc_03",
+          "hc_05",
+          "cn_03"
+        ],
+        "engine_full": [
+          "hc_03",
+          "hc_05",
+          "cn_05"
+        ]
+      }
+    },
+    {
+      "target_domain": "biology_and_ecology",
+      "query": "a fish stock is collapsing because many boats harvest it independently",
+      "expected": [
+        "tl_04",
+        "cn_01"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "tl_03",
+          "be_04",
+          "mi_01"
+        ],
+        "baseline_cross_domain": [
+          "tl_03",
+          "mi_01",
+          "mi_05"
+        ],
+        "engine_retrieval_only": [
+          "cn_03",
+          "mi_05",
+          "cn_02"
+        ],
+        "engine_full": [
+          "cn_03",
+          "cn_02",
+          "mi_01"
+        ]
+      }
+    },
+    {
+      "target_domain": "biology_and_ecology",
+      "query": "wildlife sensors in a remote forest must share sightings without a base station",
+      "expected": [
+        "cn_05"
+      ],
+      "top3": {
+        "baseline_raw": [
+          "cn_05",
+          "be_01",
+          "cn_04"
+        ],
+        "baseline_cross_domain": [
+          "cn_05",
+          "cn_04",
+          "mi_05"
+        ],
+        "engine_retrieval_only": [
+          "cn_05",
+          "tl_02",
+          "tl_04"
+        ],
+        "engine_full": [
+          "cn_05",
+          "hc_04",
+          "tl_02"
+        ]
+      }
+    }
+  ]
+}

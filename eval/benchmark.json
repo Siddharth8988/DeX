@@ -1,0 +1,22 @@
+[
+  {"target_domain": "healthcare_and_medicine", "query": "hospital emergency room patients waiting too long during surges", "expected": ["mi_01", "tl_02"]},
+  {"target_domain": "healthcare_and_medicine", "query": "nurses on night shift sometimes give the wrong drug because the vials look alike", "expected": ["mi_02"]},
+  {"target_domain": "healthcare_and_medicine", "query": "operating rooms sit idle too long between surgeries while teams clean and set up", "expected": ["mi_03"]},
+  {"target_domain": "healthcare_and_medicine", "query": "when the lab system goes down, every ward keeps retrying it and the whole hospital stalls", "expected": ["cn_02", "cn_03"]},
+  {"target_domain": "transportation_and_logistics", "query": "passengers blocking a narrow aisle during loading", "expected": ["mi_01", "cn_01"]},
+  {"target_domain": "transportation_and_logistics", "query": "plan a low-cost rail network between many towns that still works when one line is cut", "expected": ["be_05"]},
+  {"target_domain": "transportation_and_logistics", "query": "delivery drivers need good routes as road conditions change, with no dispatcher", "expected": ["be_01"]},
+  {"target_domain": "transportation_and_logistics", "query": "pilots sometimes skip a critical step before takeoff", "expected": ["hc_02", "mi_02"]},
+  {"target_domain": "computer_networking", "query": "multiple senders overwhelming a shared link without central control", "expected": ["tl_02", "tl_04"]},
+  {"target_domain": "computer_networking", "query": "malware spreads from machine to machine and we cannot patch every computer", "expected": ["hc_03", "hc_05"]},
+  {"target_domain": "computer_networking", "query": "find which machines were exposed after one laptop is found compromised", "expected": ["hc_05"]},
+  {"target_domain": "computer_networking", "query": "our firewall analyses every repeated attack from scratch instead of reacting faster the second time", "expected": ["be_03"]},
+  {"target_domain": "computer_networking", "query": "critical alerts are buried among thousands of minor tickets for a small operations team", "expected": ["hc_01"]},
+  {"target_domain": "manufacturing_and_industrial", "query": "machines break down without warning although several sensor readings drift for hours beforehand", "expected": ["hc_04"]},
+  {"target_domain": "manufacturing_and_industrial", "query": "urgent repair jobs wait behind routine maintenance requests", "expected": ["hc_01"]},
+  {"target_domain": "manufacturing_and_industrial", "query": "parts sit in the factory warehouse for weeks between receiving and shipping", "expected": ["tl_03"]},
+  {"target_domain": "manufacturing_and_industrial", "query": "hot furnace exhaust is wasted while the incoming material has to be heated from cold", "expected": ["be_04"]},
+  {"target_domain": "biology_and_ecology", "query": "a disease is spreading through an endangered herd and we cannot vaccinate every animal", "expected": ["hc_03"]},
+  {"target_domain": "biology_and_ecology", "query": "a fish stock is collapsing because many boats harvest it independently", "expected": ["tl_04", "cn_01"]},
+  {"target_domain": "biology_and_ecology", "query": "wildlife sensors in a remote forest must share sightings without a base station", "expected": ["cn_05"]}
+]

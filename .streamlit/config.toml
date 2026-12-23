@@ -1,59 +1,61 @@
 [theme]
-font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Inter Tight':https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap"
 baseFontSize = 14
-headingFontSizes = ["20px", "16px", "14px", "14px", "13px", "12px"]
-headingFontWeights = [600, 600, 600, 600, 600, 600]
-baseRadius = "3px"
+headingFontSizes = ["48px", "21px", "16px", "14px", "13px", "12px"]
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+baseRadius = "22px"
+buttonRadius = "full"
 paddingTop = "0.25rem"
-paddingBottom = "1.5rem"
+paddingBottom = "2.5rem"
 
 [theme.sidebar]
 headingFontSizes = ["16px", "14px", "13px", "13px", "12px", "12px"]
 
 [theme.light]
-primaryColor = "#2F5D8C"
-backgroundColor = "#F7F5F0"
-secondaryBackgroundColor = "#FCFAF6"
-textColor = "#2B2A27"
-borderColor = "#D8D3C8"
-linkColor = "#2F5D8C"
-codeBackgroundColor = "#EFECE4"
-codeTextColor = "#2B2A27"
+primaryColor = "#873F32"
+backgroundColor = "#F5F1E9"
+secondaryBackgroundColor = "#FFFAF3"
+textColor = "#29241F"
+borderColor = "#D8CFC2"
+linkColor = "#873F32"
+codeBackgroundColor = "#ECE5DA"
+codeTextColor = "#29241F"
 redColor = "#A23B32"
 orangeColor = "#8A5A12"
 yellowColor = "#8A5A12"
 greenColor = "#3F6B4F"
-blueColor = "#2F5D8C"
-grayColor = "#6B6862"
+blueColor = "#315D80"
+grayColor = "#675D53"
 
 [theme.light.sidebar]
-backgroundColor = "#EFECE4"
-secondaryBackgroundColor = "#F7F5F0"
-textColor = "#2B2A27"
-borderColor = "#D8D3C8"
+backgroundColor = "#ECE5DA"
+secondaryBackgroundColor = "#FFFAF3"
+textColor = "#29241F"
+borderColor = "#D8CFC2"
 
 [theme.dark]
-primaryColor = "#3F72A6"
-backgroundColor = "#201F1D"
-secondaryBackgroundColor = "#2A2926"
-textColor = "#E9E5DC"
-borderColor = "#46433D"
-linkColor = "#8DB4DA"
-codeBackgroundColor = "#36342F"
-codeTextColor = "#E9E5DC"
+primaryColor = "#D99A83"
+backgroundColor = "#191817"
+secondaryBackgroundColor = "#272421"
+textColor = "#F2EAE1"
+borderColor = "#403A35"
+linkColor = "#D99A83"
+codeBackgroundColor = "#36312C"
+codeTextColor = "#F2EAE1"
 redColor = "#E08D83"
 orangeColor = "#D9A95B"
 yellowColor = "#D9A95B"
 greenColor = "#8DB99B"
-blueColor = "#8DB4DA"
-grayColor = "#A8A297"
+blueColor = "#83A7C4"
+grayColor = "#B9AEA4"
 
 [theme.dark.sidebar]
-backgroundColor = "#1A1917"
-secondaryBackgroundColor = "#2A2926"
-textColor = "#E9E5DC"
-borderColor = "#46433D"
+backgroundColor = "#201E1C"
+secondaryBackgroundColor = "#272421"
+textColor = "#F2EAE1"
+borderColor = "#403A35"
 
 [client]
 toolbarMode = "viewer"

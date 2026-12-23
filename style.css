@@ -1,48 +1,87 @@
-/* Colours, fonts and radii live in .streamlit/config.toml. This file holds only what the theme cannot express. */
+/* Theme colours, fonts and radii live in .streamlit/config.toml. This file holds what the theme cannot express. */
+:root {
+  --a: light-dark(#873F32, #D99A83); --card: light-dark(#FFFAF3, #272421); --line: light-dark(#D8CFC2, #403A35);
+  --t: light-dark(#29241F, #F2EAE1); --m: light-dark(#675D53, #B9AEA4); --bg: light-dark(#F5F1E9, #191817);
+  --e: cubic-bezier(.16, 1, .3, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
 
-/* No hover or transition effects, no shadows */
-.stApp *, [data-testid="stSidebar"] { transition: none !important; }
-[data-baseweb="popover"] *, [data-testid="stPopoverBody"], [data-testid="stSidebar"], [role="listbox"] { box-shadow: none !important; }
+/* Page */
+[data-testid="stMainBlockContainer"] { max-width: 1440px; padding-left: 2rem; padding-right: 2rem; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p, small { color: var(--m) !important; opacity: 1; }
+[data-testid="stMarkdownContainer"] blockquote { border-left: 0; padding-left: 0; margin-left: 0; color: var(--t); opacity: 1; }
+.crumb { border-bottom: 1px solid var(--line); padding: 2px 0 12px; color: var(--m); }
+.crumb b { color: var(--t); }
+h1.hero { font: 800 clamp(34px, 5vw, 68px)/.98 "Inter Tight", Inter, sans-serif; letter-spacing: -.032em; margin: 26px 0 12px; padding: 0; color: var(--t); animation: in .7s var(--e) backwards; }
+h1.hero span { color: var(--a); }
+.lead { color: var(--m); margin: 0; }
 
-/* Selectable rows: the title button covers the whole row */
-[class*="st-key-row_"] { position: relative; padding: 10px 12px; background: light-dark(#FCFAF6, #2A2926); }
+/* Cards */
+.st-key-console, [class*="st-key-card_"], [class*="st-key-panel_"] { background: var(--card); border-radius: 32px; padding: 24px; }
+.st-key-console { border-color: var(--a) !important; }
+[class*="st-key-card_"] { animation: in .6s var(--e) backwards; transition: transform .5s var(--spring), border-color .3s; }
+[class*="st-key-card_"]:hover { transform: translateY(-6px); border-color: var(--a); }
+[class*="st-key-card_top"] { border-color: var(--a) !important; }
+[class*="st-key-card_"] > :last-child { margin-top: auto; }
+.res h2, .stat b { font-family: "Inter Tight", Inter, sans-serif; color: var(--t); }
+.res h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.02em; margin: 14px 0 8px; padding: 0; }
+.res p { margin: 10px 0 0; }
+.rhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mono, .rhead > b { font-family: "JetBrains Mono", monospace; }
+.rhead > b { font-size: 22px; }
+.m { color: var(--m); }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 40px; padding: 3px 12px; font-size: 12px; font-weight: 500; }
+.bar { height: 6px; background: var(--line); border-radius: 9px; overflow: hidden; display: flex; margin: 6px 0; }
+.bar i { background: var(--a); transform-origin: left; animation: fill 1.2s var(--e) both; }
+.stat b { display: block; font-size: 30px; line-height: 1.3; }
+.stat [data-testid] { color: var(--a); }
+.step { border-left: 2px solid var(--a); padding: 2px 0 8px 14px; }
+.arrow { color: var(--m); padding: 2px 0; }
+
+/* Buttons. "View mapping" is the inverted button of the design */
+.stApp button { transition: translate .45s var(--spring), transform .4s var(--spring), background-color .25s, color .25s, border-color .25s; }
+.stApp .stButton button.mag { transition: translate .12s ease-out, transform .4s var(--spring); }
+/* Not on rows: a transform would shrink their hit area to the title and the click would miss */
+.stApp .stButton button:not([kind="tertiary"]):active { transform: scale(.96); }
+[class*="st-key-view_"] button { background: var(--t); color: var(--bg); border-color: var(--t); }
+[class*="st-key-view_"] button:hover { background: var(--t); color: var(--bg); border-color: var(--a); }
+
+/* Corpus and history rows: the title button covers the whole row */
+[class*="st-key-row_"] { position: relative; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+[class*="st-key-row_"]:hover { background: color-mix(in srgb, var(--a) 7%, transparent); }
 /* Streamlit's wrappers are positioned and scrollable, which would shrink that hit area to the title */
 [class*="st-key-row_"] [data-testid="stElementContainer"], [class*="st-key-recent_item"] [data-testid="stElementContainer"], [class*="st-key-recent_current"] [data-testid="stElementContainer"] { position: static; }
 [class*="st-key-row_"] [data-testid="stHorizontalBlock"] { overflow: visible; }
 [class*="st-key-row_"] button, [class*="st-key-recent_"] button { position: static; padding: 0; min-height: 0; text-align: left; justify-content: flex-start; }
 [class*="st-key-row_"] button *, [class*="st-key-recent_"] button * { text-align: left; justify-content: flex-start; }
 [class*="st-key-row_"] button p { font-weight: 600; }
-[class*="st-key-row_example"] button p, [class*="st-key-row_history"] button p { font-weight: 500; }
 [class*="st-key-row_"] button::after, [class*="st-key-recent_"] button::after { content: ""; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
-[class*="st-key-row_"] button:focus-visible::after, [class*="st-key-recent_"] button:focus-visible::after { outline: 2px solid light-dark(#2F5D8C, #8DB4DA); outline-offset: -2px; }
+[class*="st-key-row_"] button:focus-visible::after, [class*="st-key-recent_"] button:focus-visible::after { outline: 2px solid var(--a); outline-offset: -2px; border-radius: 12px; }
 
-/* Panels */
-.st-key-problem_form, .st-key-problem_summary { background: light-dark(#F2EFE8, #262522); }
-[class*="st-key-inspector_"] { background: light-dark(#FCFAF6, #2A2926); position: sticky; top: 3.5rem; max-height: calc(100vh - 4.5rem); overflow-y: auto; }
-
-[data-testid="stMarkdownContainer"] blockquote { border-left: 0; padding-left: 0; margin-left: 0; color: light-dark(#2B2A27, #E9E5DC); opacity: 1; }
-
-/* Recent discoveries */
-[class*="st-key-recent_item"], [class*="st-key-recent_current"] { position: relative; padding: 6px 8px; }
-[class*="st-key-recent_current"] { background: light-dark(#DDD8CC, #36342F); border-radius: 3px; }
+/* Sidebar */
+[data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+[data-testid="stSidebarNavLink"] { border-radius: 16px; padding: 9px 12px; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: color-mix(in srgb, var(--a) 13%, transparent); box-shadow: inset 3px 0 var(--a); }
+[class*="st-key-domain_link_"] button { justify-content: flex-start; padding: 5px 12px; min-height: 0; }
+[class*="st-key-domain_link_"] button > div { justify-content: flex-start; }
+[class*="st-key-domain_link_"] button p { text-align: left; }
+[class*="st-key-recent_item"], [class*="st-key-recent_current"] { position: relative; padding: 6px 12px; }
+[class*="st-key-recent_current"] { background: color-mix(in srgb, var(--a) 13%, transparent); border-radius: 16px; }
 [class*="st-key-recent_"] button p { font-size: 13px; line-height: 1.35; }
-
-/* Below 900px the inspector is a drawer, shown only after a row is picked */
-@media (max-width: 900px) {
-  .st-key-split [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-inspector_"]) { display: block; }
-  .st-key-split > * > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; }
-  .st-key-split > * > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has([class*="st-key-inspector_"]) { width: 0; min-width: 0; }
-  .st-key-inspector_idle { display: none; }
-  .st-key-inspector_open { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000000; width: min(100vw, 440px); max-height: none; border-radius: 0; }
-  .st-key-show_inspector { display: none; }
-}
-
-/* Use the width for work, and keep secondary text above 4.5:1 contrast */
-[data-testid="stMainBlockContainer"] { padding-left: 2rem; padding-right: 2rem; }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p, small { color: light-dark(#66635C, #A8A297) !important; opacity: 1; }
-@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding-left: 1rem; padding-right: 1rem; } }
-[class*="st-key-row_"] [data-testid="stMarkdownContainer"] p { line-height: 1.5; }
-[class*="st-key-row_"] [data-testid="stCaptionContainer"] { padding-bottom: 4px; }
 [data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizeHandle"] * { background-image: none !important; }
 /* The logo is an image, so its dark text is flipped for dark mode */
-html[data-dx-theme="dark"] [data-testid="stSidebarLogo"], html[data-dx-theme="dark"] [data-testid="stHeaderLogo"], html[data-dx-theme="dark"] [data-testid="stLogo"] { filter: invert(1) hue-rotate(180deg); }
+html[data-dx-theme="dark"] :is([data-testid="stSidebarLogo"], [data-testid="stHeaderLogo"], [data-testid="stLogo"]) { filter: invert(1) hue-rotate(180deg); }
+
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding-left: 1rem; padding-right: 1rem; }
+  .st-key-console, [class*="st-key-card_"], [class*="st-key-panel_"] { border-radius: 24px; padding: 18px; }
+}
+@keyframes in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .stApp *, .stApp { animation: none !important; transition: none !important; } }
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] p { color: light-dark(#FFFAF3, #211813) !important; }
+[data-testid="stDialog"] h2 { font-size: 21px; }
+[data-testid="stDialog"] h3 { font-size: 15px; }
+/* Dialogs sit outside the themed app element, so light-dark() needs the scheme on the page itself */
+html[data-dx-theme="dark"] { color-scheme: dark; }
+html[data-dx-theme="light"] { color-scheme: light; }
+@media (max-width: 640px) { [data-testid="stHeaderLogo"] { height: auto !important; width: 122px; max-width: 122px; } }

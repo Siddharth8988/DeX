@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import numpy as np
 
@@ -7,13 +8,14 @@ CORPUS_PATH = ROOT / "corpus/mechanisms.json"
 CACHE_DIR = ROOT / "cache"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-VALID_DOMAINS = {
+BASE_DOMAINS = [
     "healthcare_and_medicine",
     "transportation_and_logistics",
     "computer_networking",
     "biology_and_ecology",
     "manufacturing_and_industrial",
-}
+]
+DOMAIN_ID = re.compile(r"[^\W_A-Z]+(_[^\W_A-Z]+)*")  # any other domain can be added, written like marine_biology
 
 REQUIRED_FIELDS = [
     "id", "domain", "concept", "raw_text", "problem_pattern",
@@ -45,8 +47,8 @@ def validate_records(records: list[dict]) -> tuple[list[dict], list[str]]:
         if missing:
             errors.append(f"Row {i} ({rec.get('id', '?')}): missing or not text {missing}")
             continue
-        if rec["domain"] not in VALID_DOMAINS:
-            errors.append(f"Row {i} ({rec['id']}): invalid domain '{rec['domain']}'")
+        if not DOMAIN_ID.fullmatch(rec["domain"]):
+            errors.append(f"Row {i} ({rec['id']}): domain '{rec['domain']}' must be lower case words joined by _")
             continue
         if rec["id"] in seen_ids:
             errors.append(f"Row {i} ({rec['id']}): duplicate id skipped")
@@ -98,6 +100,11 @@ def build_index(corpus_path: Path = CORPUS_PATH) -> dict:
     np.save(CACHE_DIR / "mech_embs.npy", mech_embs)
 
     return {"count": len(valid), "errors": errors, "shape": list(raw_embs.shape)}
+
+
+def save_corpus(records: list[dict]) -> None:
+    CORPUS_PATH.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
+    build_index()
 
 
 if __name__ == "__main__":

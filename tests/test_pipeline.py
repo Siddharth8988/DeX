@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import domain_corpus
 import reasoner
 import store
 from ingest import REQUIRED_FIELDS, merge_records, validate_records
@@ -43,7 +44,7 @@ def test_calculations_are_recomputed():
 
 
 def test_bad_cards_rejected():
-    bad = [{**CARD, "source_url": "javascript:alert(1)"}, {**CARD, "citation_excerpt": "VERIFY"}, {**CARD, "domain": ["x"]}, "text"]
+    bad = [{**CARD, "source_url": "javascript:alert(1)"}, {**CARD, "citation_excerpt": "VERIFY"}, {**CARD, "domain": ["x"]}, {**CARD, "domain": "Two Words"}, "text"]
     for card in bad:
         assert validate_records([card])[0] == []
     assert len(validate_records([CARD, {**CARD, "id": "a2"}])[0]) == 1
@@ -97,6 +98,17 @@ def test_history_and_saved_survive_a_reload():
             assert store.load("saved", []) == []
         finally:
             store.DATA_DIR = original
+
+
+def test_added_domain_keeps_only_quotes_found_in_the_article():
+    quote = "The method cut average waiting time by 22% in three weeks."
+    articles = [{"title": "Real title", "url": "https://en.wikipedia.org/wiki/Real", "text": f"Intro. {quote} More."}, {"title": "B", "url": "https://en.wikipedia.org/wiki/B", "text": "Other text."}]
+    draft = {f: f"text {f}" for f in REQUIRED_FIELDS} | {"article": 1, "usable": True, "citation_excerpt": quote}
+    invented = {**draft, "article": 2, "raw_text": "b", "citation_excerpt": "It cut average waiting time by 90% in every hospital."}
+    bad = [invented, {**draft, "article": 9}, {**draft, "usable": False}]
+    cards = domain_corpus.to_cards([*bad, draft, draft], articles, "marine_biology")
+    assert [(c["id"], c["source_title"], c["citation_excerpt"]) for c in cards] == [("marine_biology_01", "Real title", quote)]
+    assert domain_corpus.slug("  Marine Biology & <b>") == "marine_biology_b" and domain_corpus.slug("!!") == ""
 
 
 if __name__ == "__main__":

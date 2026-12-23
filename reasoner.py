@@ -159,7 +159,7 @@ def _save_cache(cache: dict) -> None:
     CACHE_FILE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
 
 
-def _llm_reason(prompt: str, model: str) -> dict:
+def _llm_reason(prompt: str, model: str, schema: type[BaseModel] = Reasoning) -> dict:
     from google import genai
     from google.genai import types
 
@@ -178,10 +178,10 @@ def _llm_reason(prompt: str, model: str) -> dict:
         model=model,
         contents=prompt,
         config=types.GenerateContentConfig(
-            temperature=0, seed=7, response_mime_type="application/json", response_schema=Reasoning
+            temperature=0, seed=7, response_mime_type="application/json", response_schema=schema
         ),
     )
-    return Reasoning.model_validate_json(resp.text).model_dump()
+    return schema.model_validate_json(resp.text).model_dump()
 
 
 def evaluate_candidates(query: str, target_domain: str, candidates: list[dict]) -> list[dict]:

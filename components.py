@@ -1,21 +1,16 @@
-"""Shared pieces of the interface: labels, result rows and the mechanism inspector."""
+"""Shared pieces of the interface: labels, result cards, list rows and the mapping dialog."""
 import json
 from datetime import datetime
+from html import escape
 
 import streamlit as st
 
 import store
-from ingest import CORPUS_PATH, VALID_DOMAINS
+from ingest import BASE_DOMAINS, CORPUS_PATH
 from reasoner import WEIGHTS
 
-DOMAINS = {
-    "healthcare_and_medicine": "Healthcare and medicine",
-    "transportation_and_logistics": "Transportation and logistics",
-    "computer_networking": "Computer networking",
-    "biology_and_ecology": "Biology and ecology",
-    "manufacturing_and_industrial": "Manufacturing and industrial",
-}
-assert set(DOMAINS) == VALID_DOMAINS
+ICONS = dict(zip(BASE_DOMAINS, ("cardiology", "route", "lan", "genetics", "precision_manufacturing")))
+COLOURS = ["#687D87", "#34658B", "#52718B", "#527C72", "#92744C"]
 DIMENSIONS = {"F": "Function", "S": "Structure", "C": "Constraints", "A": "Assumptions", "E": "Evidence"}
 BASIS = {
     "calculated": "Calculated from your numbers",
@@ -52,92 +47,82 @@ def corpus() -> list[dict]:
     return json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
 
 
+def domains() -> list[str]:
+    """The five built-in domains first, then any that were added."""
+    present = dict.fromkeys(c["domain"] for c in corpus())
+    return [d for d in BASE_DOMAINS if d in present] + [d for d in present if d not in BASE_DOMAINS]
+
+
+def label(domain: str | None) -> str:
+    return domain.replace("_", " ").capitalize() if domain else "All other domains"
+
+
+def badge(domain: str) -> str:
+    known = domains()
+    colour = COLOURS[known.index(domain) % len(COLOURS)] if domain in known else COLOURS[0]
+    return f'<span class="badge" style="color:color-mix(in srgb, {colour} 65%, var(--t));border-color:{colour}">{escape(label(domain))}</span>'
+
+
+def bar(value: float, top: float) -> str:
+    return f'<div class="bar"><i style="width:{max(0, min(100, 100 * value / top)):.0f}%"></i></div>'
+
+
 def matches(query: str, *texts: str) -> bool:
     haystack = " ".join(texts).lower()
     return all(word in haystack for word in query.lower().split())
 
 
-def filters(scope: str, label: str) -> tuple[str, str | None]:
+def filters(scope: str, title: str) -> tuple[str, str | None]:
     left, right = st.columns([3, 2])
-    text = left.text_input(label, key=f"search_{scope}", placeholder="Type to filter", live=True)
-    return text, right.selectbox("Domain", list(DOMAINS), index=None, key=f"domain_{scope}", format_func=DOMAINS.get, placeholder="All domains")
+    text = left.text_input(title, key=f"search_{scope}", placeholder="Type to filter", live=True)
+    return text, right.selectbox("Domain", domains(), index=None, key=f"domain_{scope}", format_func=label, placeholder="All domains")
 
 
-def pick(scope: str, item: dict | None) -> None:
-    st.session_state[f"selected_{scope}"] = item
-    st.session_state[f"picked_{scope}"] = item is not None
-    if item:
-        st.session_state.show_inspector = True
+def page_header(crumb: str, title: str, description: str) -> None:
+    """title may hold a <span> for the accent colour, so pass only fixed text."""
+    st.html(f'<div class="crumb">Workspace / <b>{crumb}</b></div><h1 class="hero">{title}</h1><p class="lead">{description}</p>')
 
 
-def mechanism_row(scope: str, index: int, item: dict) -> None:
-    """One selectable line in a list. The name is a real button whose hit area covers the row."""
-    card, selected = item["card"], st.session_state.get(f"selected_{scope}")
-    active = bool(selected) and store.item_key(selected) == store.item_key(item)
-    key = f"row_{scope}_{index}"
-    if active:
-        st.html(f"<style>.st-key-{key} {{ background: light-dark(#E3EAF1, #2A3744); border-color: light-dark(#2F5D8C, #8DB4DA) !important; }}</style>")
-    with st.container(border=True, key=key, gap=None):
-        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", wrap=False):
-            st.button(md(card["concept"]), key=f"pick_{scope}_{index}", type="tertiary", on_click=pick, args=(scope, item))
-            if item.get("transfer_score") is not None:
-                st.markdown(f"`{item['transfer_score']:.2f} / 5`", width="content")
-        facts = [DOMAINS[card["domain"]]]
-        if "validation_status" in item:
-            facts += [item["validation_status"], f"Text similarity {item['retrieval_score']:.2f}"]
-        if active:
-            facts.append("Open in inspector")
-        st.caption(" · ".join(facts))
-        st.markdown(md(shorten(item.get("mapped_mechanism") or card["abstract_mechanism"], 210)))
+def result_card(key: str, item: dict, rank: int | None = None, note: str = "") -> None:
+    card, score = item["card"], item.get("transfer_score")
+    head = f"#{rank:02d}" if rank else ""
+    body = f'<div class="res"><div class="rhead"><b>{head}</b>{badge(card["domain"])}</div><h2>{escape(card["concept"])}</h2>'
+    if score is not None:
+        body += f'<div>Transferability <b class="mono">{score:.2f} / 5</b>{bar(score, 5)}<span class="badge">{escape(item["validation_status"])}</span></div>'
+    if "mapped_mechanism" in item:
+        body += f'<p><b>Mapped mechanism:</b> {escape(shorten(item["mapped_mechanism"], 190))}</p><p class="m">Text similarity {item["retrieval_score"]:.2f}</p>'
+    else:
+        body += f'<p>{escape(shorten(card["abstract_mechanism"], 190))}</p>'
+    if note:
+        body += f'<p class="m">{escape(note)}</p>'
+    with st.container(border=True, key=f"card_{'top' if rank == 1 else 'item'}_{key}", height="stretch"):
+        st.html(body + "</div>")
+        if st.button("View mapping", key=f"view_{key}"):
+            mapping_dialog(item)
 
 
-def split_view(scope: str):
-    """Main column and inspector column. Returns the main column; call show_inspector() after filling it."""
-    st.session_state.setdefault("show_inspector", True)
-    if not st.session_state.show_inspector:
-        return st.container(), None
-    with st.container(key="split"):
-        main, side = st.columns([8, 5], gap="medium")
-    return main, side
+def card_grid(scope: str, cards: list[dict], columns: int = 3) -> None:
+    """cards: keyword arguments for result_card."""
+    for start in range(0, len(cards), columns):
+        for i, (column, kwargs) in enumerate(zip(st.columns(columns), cards[start:start + columns]), start):
+            with column:
+                result_card(f"{scope}_{i}", **kwargs)
 
 
-def page_header(title: str, description: str, inspector: bool = False) -> None:
-    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="page_header"):
-        st.title(title, anchor=False, width="content")
-        if inspector:
-            st.session_state.setdefault("show_inspector", True)
-            st.toggle("Inspector", key="show_inspector")
-    st.caption(description)
-
-
-def inspector(scope: str, side, hint: str) -> None:
-    if side is None:
+@st.dialog("Mechanism mapping", width="large", on_dismiss="rerun")
+def mapping_dialog(item: dict) -> None:
+    card = item["card"]
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        st.html(badge(card["domain"]), width="content")
+        st.button("Remove from saved" if store.is_saved(item) else "Save", key="save_mapping", on_click=store.toggle_saved, args=(item,))
+    st.header(md(card["concept"]), anchor=False)
+    if item.get("transfer_score") is not None:
+        result_details(item)
         return
-    item = st.session_state.get(f"selected_{scope}")
-    # On small screens the inspector is a drawer that opens only after the user picks a row.
-    state = "open" if st.session_state.get(f"picked_{scope}") else "idle"
-    with side, st.container(border=True, key=f"inspector_{state}"):
-        if not item:
-            st.subheader("Mechanism inspector", anchor=False)
-            st.caption(hint)
-            return
-        card = item["card"]
-        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
-            st.caption(DOMAINS[card["domain"]], width="content")
-            with st.container(horizontal=True, width="content", gap="xsmall"):
-                saved = store.is_saved(item)
-                st.button("Remove from saved" if saved else "Save", key=f"save_{scope}", size="small", on_click=store.toggle_saved, args=(item,))
-                st.button("Close", key=f"close_{scope}", size="small", on_click=pick, args=(scope, None))
-        st.header(md(card["concept"]), anchor=False)
-        if "target_problem" not in item:
-            mechanism_details(card)
-            source_details(card)
-        elif item["transfer_score"] is None:
-            st.warning(MEANING["Not evaluated"] + " Run the discovery again to retry.")
-            mechanism_details(card)
-            source_details(card)
-        else:
-            result_details(item)
+    if "target_problem" in item:
+        st.warning(MEANING["Not evaluated"] + " Run the discovery again to retry.")
+    mechanism_details(card)
+    source_details(card)
 
 
 def result_details(r: dict) -> None:
@@ -145,8 +130,9 @@ def result_details(r: dict) -> None:
     st.caption(MEANING[r["validation_status"]])
     fit, scores, pilot, mechanism, source = st.tabs(["Fit", "Assessment", "Pilot", "Mechanism", "Source"])
     with fit:
+        steps = [("Source mechanism", r["card"]["raw_text"]), ("Transferable principle", r["card"]["abstract_mechanism"]), ("Target application", r["mapped_mechanism"])]
+        st.html('<div class="arrow">↓</div>'.join(f'<div class="step"><b>{name}</b><br>{escape(text)}</div>' for name, text in steps))
         st.subheader("Why it might apply", anchor=False)
-        st.markdown(md(r["mapped_mechanism"]))
         st.markdown(md(r["transfer_rationale"]))
         st.subheader("How the parts correspond", anchor=False)
         st.table(

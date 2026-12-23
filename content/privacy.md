@@ -4,6 +4,7 @@ Last updated 23 December 2026
 
 ### What is sent to other services
 - **Google Gemini API:** your problem statement, the target domain, any constraints you add and the library text being evaluated. Google handles this under its own API terms. On unpaid plans, Google may use it to improve its products.
+- **Domains you add:** the name goes to the Google Gemini API, and the matching articles are requested from Wikipedia and sent to Gemini.
 - **Google Fonts:** your browser downloads the fonts from Google, which receives your IP address.
 - **Hugging Face:** the server downloads the search model from there. Your problem statement is not sent.
 

@@ -1,0 +1,37 @@
+<!-- Shown while a discovery really runs. It has no percentage because the real progress is not known. -->
+<canvas id="dx-orbit" aria-hidden="true" style="display:block;width:100%;height:380px"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("dx-orbit"), x = c.getContext("2d"), names = __DOMAINS__;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, TAU = Math.PI * 2, H = 380, t0 = performance.now();
+  const dot = (px, py, r, fill, stroke) => {
+    x.beginPath(); x.arc(px, py, r, 0, TAU);
+    if (fill) { x.fillStyle = fill; x.fill(); }
+    if (stroke) { x.strokeStyle = stroke; x.stroke(); }
+  };
+  (function frame(now) {
+    if (!c.isConnected) return; // Streamlit removes the canvas when the results arrive
+    const dark = document.documentElement.dataset.dxTheme === "dark";
+    const [A, T, CARD, LINE, BG] = dark ? ["#D99A83", "#F2EAE1", "#272421", "#403A35", "#191817"] : ["#873F32", "#29241F", "#FFFAF3", "#D8CFC2", "#F5F1E9"];
+    const dpr = Math.min(devicePixelRatio, 2), W = c.clientWidth, s = calm ? 3 : (now - t0) / 1000;
+    if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = H * dpr; }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, ry = H * .34, rx = Math.min(W * .36, ry * 2), grow = Math.min(1, s / .8);
+    x.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { const k = (s * .4 + i / 3) % 1; x.globalAlpha = (1 - k) * .5; dot(cx, cy, 30 + k * ry, null, A); }
+    x.globalAlpha = 1;
+    names.forEach((name, i) => {
+      const a = -Math.PI / 2 + i / names.length * TAU + s * .12, px = cx + Math.cos(a) * rx * grow, py = cy + Math.sin(a) * ry * grow;
+      x.lineWidth = 1.5; x.strokeStyle = LINE; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px, py); x.stroke();
+      for (let j = 0; j < 2; j++) { const k = (s * .6 + i * .17 + j * .5) % 1; dot(px + (cx - px) * k, py + (cy - py) * k, 3, A); }
+      x.lineWidth = 2; dot(px, py, 12, CARD, A); dot(px, py, 4.5, A);
+      x.fillStyle = T; x.font = "500 12px Inter, sans-serif"; x.textAlign = "center";
+      const half = x.measureText(name).width / 2 + 4;
+      x.fillText(name, Math.max(half, Math.min(W - half, px)), py + (py < cy ? -22 : 30));
+    });
+    dot(cx, cy, 34 + Math.sin(s * 4) * 2, CARD, A); dot(cx, cy, 23, A);
+    x.fillStyle = BG; x.font = "700 20px Inter, sans-serif"; x.textAlign = "center"; x.fillText("?", cx, cy + 7);
+    if (!calm) requestAnimationFrame(frame);
+  })(t0);
+})();
+</script>

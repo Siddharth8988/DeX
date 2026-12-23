@@ -1,45 +1,26 @@
 <!-- Dark/light button with the water-drop wipe. -->
 <style>
-/* Above Streamlit's header, below the inspector drawer */
-.st-key-theme_wipe { position: fixed; top: 14px; right: 130px; z-index: 999991; width: auto; }
+/* Above Streamlit's header, below dialogs */
+.st-key-theme_wipe { position: fixed; top: 12px; right: 130px; z-index: 999991; width: auto; }
 @media (max-width: 640px) { .st-key-theme_wipe { right: 48px; } }
 #theme-wipe-btn {
-  padding: 3px 10px; border-radius: 3px; cursor: pointer; font: 500 12px/20px "IBM Plex Sans", sans-serif;
-  color: light-dark(#2B2A27, #E9E5DC); background: light-dark(#FCFAF6, #2A2926); border: 1px solid light-dark(#D8D3C8, #46433D);
+  padding: 5px 16px; border-radius: 50px; cursor: pointer; font: 600 12px/20px Inter, sans-serif;
+  color: light-dark(#F5F1E9, #191817); background: light-dark(#29241F, #F2EAE1); border: 1px solid light-dark(#29241F, #F2EAE1);
 }
-#theme-wipe-btn:focus-visible { outline: 2px solid light-dark(#2F5D8C, #8DB4DA); outline-offset: 1px; }
+#theme-wipe-btn:focus-visible { outline: 2px solid light-dark(#873F32, #D99A83); outline-offset: 2px; }
 html:not([data-dx-theme="dark"]) .dx-light, html[data-dx-theme="dark"] .dx-dark { display: none; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: dx-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
-::view-transition-new(dx-droplet), ::view-transition-old(dx-droplet) { animation: none; }
-@keyframes dx-reveal { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-#dx-droplet { position: fixed; inset: 0; z-index: 1000001; pointer-events: none; overflow: hidden; view-transition-name: dx-droplet; }
-#dx-droplet::before, #dx-droplet::after { content: ""; position: absolute; left: 50%; top: 50%; opacity: 0; }
-#dx-droplet::before {
-  width: 20px; height: 26px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: #2F5D8C;
-  animation: dx-fall 340ms cubic-bezier(0.45, 0, 0.85, 0.5) forwards;
+/* Rings of the new theme spread from the centre; the mask is what makes the edge look like water */
+html.dx-swap::view-transition-new(root) {
+  mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--wave) - 180px), #0004 calc(var(--wave) - 145px), #000e calc(var(--wave) - 110px), #0003 calc(var(--wave) - 75px), #000b calc(var(--wave) - 40px), #0000 var(--wave));
 }
-#dx-droplet::after {
-  width: 150vmax; height: 150vmax; border-radius: 50%; border: 2px solid #6E9CC8;
-  animation: dx-halo 900ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
-}
-@keyframes dx-fall {
-  0% { transform: translate(-50%, -180px) scale(0.75, 1.45); opacity: 0; }
-  25% { opacity: 1; }
-  82% { transform: translate(-50%, -50%) scale(0.92, 1.18); opacity: 1; }
-  94% { transform: translate(-50%, -50%) scale(1.45, 0.55); opacity: 0.9; }
-  100% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
-}
-@keyframes dx-halo {
-  0% { transform: translate(-50%, -50%) scale(0.015); opacity: 0.85; }
-  55% { opacity: 0.45; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-}
+html.dx-swap * { transition: none !important; }
+.dx-drop { position: fixed; left: 50%; top: 50%; z-index: 1000001; width: 22px; height: 22px; margin: -11px; border-radius: 0 50% 50% 50%; background: light-dark(#873F32, #D99A83); pointer-events: none; }
+.dx-wave { position: fixed; left: 50%; top: 50%; z-index: 1000001; translate: -50% -50%; border: 1px solid #B06A58; border-radius: 50%; pointer-events: none; }
 </style>
 <button id="theme-wipe-btn" type="button" title="Switch between dark and light mode">
-  <span class="dx-dark">Dark mode</span><span class="dx-light">Light mode</span>
+  <span class="dx-dark">Dark theme</span><span class="dx-light">Light theme</span>
 </button>
 <script>
 (() => {
@@ -68,6 +49,8 @@ html:not([data-dx-theme="dark"]) .dx-light, html[data-dx-theme="dark"] .dx-dark 
     showLabel();
   }
 
+  // Registered here because Streamlit drops style and script text that looks like a tag.
+  CSS.registerProperty({ name: "--wave", syntax: "\u003clength\u003e", inherits: false, initialValue: "0px" });
   let busy = false;
   async function wipe() {
     if (busy) return;
@@ -78,16 +61,26 @@ html:not([data-dx-theme="dark"]) .dx-light, html[data-dx-theme="dark"] .dx-dark 
         await setTheme(next);
         return;
       }
-      const layer = document.createElement("div");
-      layer.id = "dx-droplet";
-      layer.setAttribute("aria-hidden", "true");
+      const add = (name) => { const el = document.createElement("span"); el.className = name; el.setAttribute("aria-hidden", "true"); document.body.append(el); return el; };
+      const drop = add("dx-drop");
+      await drop.animate(
+        [{ transform: `translateY(${-innerHeight / 2 - 30}px) rotate(45deg) scale(.7)` }, { transform: "rotate(45deg)" }],
+        { duration: 450, easing: "cubic-bezier(.5,0,1,.6)" }).finished.catch(() => {});
+      drop.remove();
+      root.classList.add("dx-swap");
       try {
-        await document.startViewTransition(async () => {
-          await setTheme(next);
-          document.body.append(layer);
-        }).finished;
+        const change = document.startViewTransition(() => setTheme(next));
+        await change.ready;
+        const reach = Math.hypot(innerWidth, innerHeight) / 2;
+        root.animate({ "--wave": ["0px", `${reach + 180}px`] }, { duration: 1400, easing: "cubic-bezier(.3,.3,.4,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+        [0, 160, 320].forEach((delay, i) => {
+          const wave = add("dx-wave");
+          wave.animate([{ width: "0px", height: "0px", opacity: .6 - i * .15 }, { width: `${reach * 2}px`, height: `${reach * 2}px`, opacity: 0 }],
+            { duration: 1100, delay, easing: "cubic-bezier(.3,.3,.4,1)", fill: "both" }).finished.finally(() => wave.remove());
+        });
+        await change.finished;
       } finally {
-        layer.remove();
+        root.classList.remove("dx-swap");
       }
     } finally {
       busy = false;
@@ -103,6 +96,25 @@ html:not([data-dx-theme="dark"]) .dx-light, html[data-dx-theme="dark"] .dx-dark 
       setTimeout(showLabel, 300);
     }
   });
+
+  // Buttons lean toward the mouse. Mouse and pen only, off for reduced motion.
+  const REACH = 60, PULL = 12, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const rest = (b) => { b.classList.remove("mag"); b.style.translate = ""; };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || calm.matches) return;
+    document.querySelectorAll('[data-testid="stMain"] .stButton button').forEach((b) => {
+      if (b.closest('[class*="st-key-row_"]')) return; // whole-row buttons must stay put
+      const r = b.getBoundingClientRect();
+      const [ox = 0, oy = 0] = (b.style.translate || "").split(" ").map((v) => parseFloat(v) || 0);
+      const dx = e.clientX - (r.left - ox + r.width / 2), dy = e.clientY - (r.top - oy + r.height / 2);
+      const gap = Math.hypot(Math.max(Math.abs(dx) - r.width / 2, 0), Math.max(Math.abs(dy) - r.height / 2, 0));
+      if (gap > REACH) return b.classList.contains("mag") && rest(b);
+      const lean = (v) => Math.max(-PULL, Math.min(PULL, v * .3 * (1 - gap / REACH)));
+      b.classList.add("mag");
+      b.style.translate = `${lean(dx)}px ${lean(dy)}px`;
+    });
+  });
+  document.documentElement.addEventListener("pointerleave", () => document.querySelectorAll("button.mag").forEach(rest));
 
   // Light is the default look; a saved choice wins.
   const wanted = localStorage.getItem(KEY) || "Light";
